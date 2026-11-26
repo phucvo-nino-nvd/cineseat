@@ -11,6 +11,9 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -29,7 +32,8 @@ import java.util.Set;
 
 /**
  * Vẽ toàn bộ sơ đồ phòng chiếu trên một Canvas duy nhất.
- * Mọi hình được vẽ theo tọa độ bản đồ; {@link #viewMatrix} đổi tọa độ bản đồ sang tọa độ màn hình.
+ * Mọi hình được vẽ theo tọa độ bản đồ; {@link Viewport} đổi tọa độ bản đồ sang tọa độ màn hình.
+ * Kéo một ngón để di chuyển, chụm hai ngón để phóng to/thu nhỏ quanh tâm hai ngón.
  */
 public class SeatMapView extends View {
 
@@ -54,7 +58,11 @@ public class SeatMapView extends View {
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path screenPath = new Path();
     private final RectF glowRect = new RectF();
-    private final Matrix viewMatrix = new Matrix();
+    private final Viewport viewport = new Viewport();
+    private final ScaleGestureDetector scaleDetector;
+    private final GestureDetector gestureDetector;
+    private float lastFocusX;
+    private float lastFocusY;
 
     private final float seatTextBaseline;
     private final float zoneTextBaseline;
@@ -89,6 +97,9 @@ public class SeatMapView extends View {
         screenPaint.setStrokeWidth(3.5f);
         screenPaint.setStrokeCap(Paint.Cap.ROUND);
         screenPaint.setColor(COLOR_SCREEN);
+
+        scaleDetector = new ScaleGestureDetector(context, new ScaleListener());
+        gestureDetector = new GestureDetector(context, new PanListener());
     }
 
     /** Gán dữ liệu phòng chiếu. Hình học (RectF, Path, shader) chỉ dựng lại ở đây, không dựng trong onDraw. */
@@ -117,7 +128,7 @@ public class SeatMapView extends View {
         glow.setLocalMatrix(squash);
         glowPaint.setShader(glow);
 
-        fitToView();
+        syncViewport();
         invalidate();
     }
 
@@ -134,18 +145,75 @@ public class SeatMapView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        fitToView();
+        syncViewport();
     }
 
-    /** Góc nhìn mặc định: thấy trọn sơ đồ, căn giữa view. */
-    private void fitToView() {
+    /** Báo kích thước sơ đồ và view cho Viewport; góc nhìn về mặc định (thấy trọn sơ đồ). */
+    private void syncViewport() {
         if (hall == null || getWidth() == 0 || getHeight() == 0) {
             return;
         }
-        float scale = Math.min(getWidth() / hall.width, getHeight() / hall.height);
-        viewMatrix.setScale(scale, scale);
-        viewMatrix.postTranslate((getWidth() - hall.width * scale) / 2f,
-                (getHeight() - hall.height * scale) / 2f);
+        viewport.setSizes(hall.width, hall.height, getWidth(), getHeight());
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (hall == null) {
+            return false;
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && getParent() != null) {
+            // Không để view cha (bottom sheet, scroll) giành mất cử chỉ kéo/zoom.
+            getParent().requestDisallowInterceptTouchEvent(true);
+        }
+        scaleDetector.onTouchEvent(event);
+        gestureDetector.onTouchEvent(event);
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
+    }
+
+    /** Hai ngón: zoom quanh tâm hai ngón, đồng thời di chuyển theo tâm đó. */
+    private final class ScaleListener extends ScaleGestureDetector.SimpleOnScaleGestureListener {
+        @Override
+        public boolean onScaleBegin(@NonNull ScaleGestureDetector detector) {
+            lastFocusX = detector.getFocusX();
+            lastFocusY = detector.getFocusY();
+            return true;
+        }
+
+        @Override
+        public boolean onScale(@NonNull ScaleGestureDetector detector) {
+            float fx = detector.getFocusX();
+            float fy = detector.getFocusY();
+            viewport.panBy(fx - lastFocusX, fy - lastFocusY);
+            viewport.zoomBy(detector.getScaleFactor(), fx, fy);
+            lastFocusX = fx;
+            lastFocusY = fy;
+            invalidate();
+            return true;
+        }
+    }
+
+    /** Một ngón: kéo sơ đồ. Bỏ qua khi đang zoom để không bị dịch hai lần. */
+    private final class PanListener extends GestureDetector.SimpleOnGestureListener {
+        @Override
+        public boolean onDown(@NonNull MotionEvent e) {
+            return true;
+        }
+
+        @Override
+        public boolean onScroll(@Nullable MotionEvent e1, @NonNull MotionEvent e2,
+                                float distanceX, float distanceY) {
+            if (scaleDetector.isInProgress()) {
+                return false;
+            }
+            viewport.panBy(-distanceX, -distanceY);
+            invalidate();
+            return true;
+        }
     }
 
     @Override
@@ -155,7 +223,8 @@ public class SeatMapView extends View {
             return;
         }
         canvas.save();
-        canvas.concat(viewMatrix);
+        canvas.translate(viewport.getTranslateX(), viewport.getTranslateY());
+        canvas.scale(viewport.getScale(), viewport.getScale());
 
         canvas.drawRect(glowRect, glowPaint);
         canvas.drawPath(screenPath, screenPaint);
