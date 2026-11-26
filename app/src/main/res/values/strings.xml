@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">CineSeat</string>
+    <string name="seat_map_description">Sơ đồ ghế phòng chiếu</string>
+</resources>
