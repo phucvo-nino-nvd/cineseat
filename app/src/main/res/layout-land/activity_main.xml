@@ -8,13 +8,15 @@
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:splitMotionEvents="false">
 
         <!-- Ngang: cột điều khiển bên trái (cuộn được), sơ đồ bên phải; bottom sheet chỉ nằm dưới sơ đồ. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:splitMotionEvents="false">
 
             <ScrollView
                 android:layout_width="@dimen/side_panel_width"

@@ -8,14 +8,16 @@
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:splitMotionEvents="false">
 
         <!-- Dọc: điều khiển ở trên, sơ đồ chiếm phần còn lại. paddingBottom = chiều cao sheet thu gọn (đặt trong code). -->
         <LinearLayout
             android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:splitMotionEvents="false">
 
             <include layout="@layout/part_controls" />
 
