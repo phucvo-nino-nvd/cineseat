@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">CineSeat</string>
     <string name="seat_map_description">Sơ đồ ghế phòng chiếu</string>
+    <string name="msg_seat_booked">Ghế %1$s đã có người đặt</string>
+    <string name="msg_type_hidden">Loại ghế này đang bị ẩn</string>
+    <string name="msg_seat_limit">Tối đa %1$d ghế cho mỗi lần đặt</string>
 </resources>

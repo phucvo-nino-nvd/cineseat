@@ -71,6 +71,14 @@ public class SeatMapView extends View {
     private RectF[] seatRects = new RectF[0];
     private Set<String> selectedIds = Collections.emptySet();
     private Set<SeatType> visibleTypes = EnumSet.allOf(SeatType.class);
+    private OnSeatTapListener seatTapListener;
+    /** Độ nới quanh mép ghế khi chạm, tính bằng pixel màn hình (8dp). */
+    private final float touchSlopPx;
+
+    /** Báo ghế vừa được chạm; quyết định chọn/bỏ chọn thuộc về ViewModel, không nằm trong lớp vẽ. */
+    public interface OnSeatTapListener {
+        void onSeatTap(@NonNull Seat seat);
+    }
 
     public SeatMapView(Context context) {
         this(context, null);
@@ -98,6 +106,7 @@ public class SeatMapView extends View {
         screenPaint.setStrokeCap(Paint.Cap.ROUND);
         screenPaint.setColor(COLOR_SCREEN);
 
+        touchSlopPx = 8f * getResources().getDisplayMetrics().density;
         scaleDetector = new ScaleGestureDetector(context, new ScaleListener());
         gestureDetector = new GestureDetector(context, new PanListener());
     }
@@ -140,6 +149,10 @@ public class SeatMapView extends View {
     public void setVisibleTypes(@NonNull Set<SeatType> types) {
         visibleTypes = types;
         invalidate();
+    }
+
+    public void setOnSeatTapListener(@Nullable OnSeatTapListener listener) {
+        seatTapListener = listener;
     }
 
     @Override
@@ -212,6 +225,22 @@ public class SeatMapView extends View {
             }
             viewport.panBy(-distanceX, -distanceY);
             invalidate();
+            return true;
+        }
+
+        /**
+         * Hit-testing: đổi điểm chạm (tọa độ màn hình) sang tọa độ bản đồ bằng phép nghịch đảo
+         * của Viewport, rồi tìm ghế tại đó. Vì luôn đi qua Viewport nên vẫn đúng sau khi pan/zoom.
+         */
+        @Override
+        public boolean onSingleTapUp(@NonNull MotionEvent e) {
+            float wx = viewport.toWorldX(e.getX());
+            float wy = viewport.toWorldY(e.getY());
+            Seat seat = hall.findSeatAt(wx, wy, touchSlopPx / viewport.getScale());
+            if (seat != null && seatTapListener != null) {
+                seatTapListener.onSeatTap(seat);
+            }
+            performClick();
             return true;
         }
     }
