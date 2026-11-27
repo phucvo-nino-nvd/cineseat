@@ -15,4 +15,5 @@
     <color name="text_body">#52525B</color>
     <color name="legend_background">#F4F4F5</color>
     <color name="action_red">#B91C1C</color>
+    <color name="cta_red">#D7261E</color>
 </resources>

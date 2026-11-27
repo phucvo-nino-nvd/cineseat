@@ -50,6 +50,13 @@ public class SeatViewModelTest {
         assertEquals(ToggleResult.LIMIT_REACHED, SeatViewModel.evaluate(eight, seat, all));
     }
 
+    @Test
+    public void totalPriceSumsSeatTypes() {
+        // G7 là VIP (95.000), A1 là ghế thường (75.000), M4,M3 là ghế đôi (190.000).
+        assertEquals(360_000, SeatViewModel.totalPrice(hall, Arrays.asList("G7", "A1", "M4,M3")));
+        assertEquals(0, SeatViewModel.totalPrice(hall, new ArrayList<>()));
+    }
+
     private Seat firstWith(SeatStatus status, SeatType type) {
         for (Seat seat : hall.seats) {
             if (seat.status == status && seat.type == type) {

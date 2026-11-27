@@ -68,10 +68,13 @@ public class SeatMapView extends View {
     private final GestureDetector gestureDetector;
     private float lastFocusX;
     private float lastFocusY;
-    private final ValueAnimator resetAnimator = ValueAnimator.ofFloat(0f, 1f);
-    private float resetFromScale;
-    private float resetFromX;
-    private float resetFromY;
+    /** Một animator cho cả Reset View lẫn định vị ghế: nội suy góc nhìn từ "from" tới "to". */
+    private final ValueAnimator viewAnimator = ValueAnimator.ofFloat(0f, 1f);
+    private final float[] animFrom = new float[3];
+    private final float[] animTo = new float[3];
+    private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** Ghế vừa được định vị từ danh sách (vẽ viền nổi bật), -1 nếu không có. */
+    private int focusedIndex = -1;
 
     private final float seatTextBaseline;
     private final float zoneTextBaseline;
@@ -125,14 +128,16 @@ public class SeatMapView extends View {
         screenPaint.setColor(colorScreen);
 
         touchSlopPx = 8f * getResources().getDisplayMetrics().density;
-        resetAnimator.setDuration(320);
-        resetAnimator.setInterpolator(new DecelerateInterpolator());
-        resetAnimator.addUpdateListener(animation -> {
+        focusPaint.setStyle(Paint.Style.STROKE);
+        focusPaint.setStrokeWidth(2f);
+        focusPaint.setColor(colorSelected);
+
+        viewAnimator.setDuration(320);
+        viewAnimator.setInterpolator(new DecelerateInterpolator());
+        viewAnimator.addUpdateListener(animation -> {
             float t = animation.getAnimatedFraction();
-            viewport.setTransform(
-                    lerp(resetFromScale, viewport.getFitScale(), t),
-                    lerp(resetFromX, viewport.getFitTranslateX(), t),
-                    lerp(resetFromY, viewport.getFitTranslateY(), t));
+            viewport.setTransform(lerp(animFrom[0], animTo[0], t),
+                    lerp(animFrom[1], animTo[1], t), lerp(animFrom[2], animTo[2], t));
             invalidate();
         });
 
@@ -172,6 +177,9 @@ public class SeatMapView extends View {
 
     public void setSelectedIds(@NonNull Set<String> ids) {
         selectedIds = ids;
+        if (focusedIndex >= 0 && !ids.contains(hall.seats.get(focusedIndex).id)) {
+            focusedIndex = -1; // ghế đang được định vị vừa bị xoá khỏi danh sách
+        }
         invalidate();
     }
 
@@ -192,11 +200,36 @@ public class SeatMapView extends View {
         if (hall == null) {
             return;
         }
-        resetAnimator.cancel();
-        resetFromScale = viewport.getScale();
-        resetFromX = viewport.getTranslateX();
-        resetFromY = viewport.getTranslateY();
-        resetAnimator.start();
+        animateTo(viewport.getFitScale(), viewport.getFitTranslateX(), viewport.getFitTranslateY());
+    }
+
+    /** Định vị ghế: phóng to (ít nhất 2.5×) và đưa ghế vào giữa sơ đồ, kèm viền nổi bật. */
+    public void animateFocusOn(@NonNull Seat seat) {
+        if (hall == null) {
+            return;
+        }
+        focusedIndex = hall.seats.indexOf(seat);
+        viewAnimator.cancel();
+        float fromScale = viewport.getScale();
+        float fromX = viewport.getTranslateX();
+        float fromY = viewport.getTranslateY();
+        viewport.centerOn(seat.centerX(), seat.centerY(), Math.max(2.5f, viewport.getZoomLevel()));
+        float toScale = viewport.getScale();
+        float toX = viewport.getTranslateX();
+        float toY = viewport.getTranslateY();
+        viewport.setTransform(fromScale, fromX, fromY);
+        animateTo(toScale, toX, toY);
+    }
+
+    private void animateTo(float scale, float tx, float ty) {
+        viewAnimator.cancel();
+        animFrom[0] = viewport.getScale();
+        animFrom[1] = viewport.getTranslateX();
+        animFrom[2] = viewport.getTranslateY();
+        animTo[0] = scale;
+        animTo[1] = tx;
+        animTo[2] = ty;
+        viewAnimator.start();
     }
 
     private static float lerp(float from, float to, float t) {
@@ -223,7 +256,7 @@ public class SeatMapView extends View {
             return false;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            resetAnimator.cancel();
+            viewAnimator.cancel();
         }
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN && getParent() != null) {
             // Không để view cha (bottom sheet, scroll) giành mất cử chỉ kéo/zoom.
@@ -330,6 +363,10 @@ public class SeatMapView extends View {
             seatTextPaint.setColor(booked && !selected ? colorBookedText : Color.WHITE);
             seatTextPaint.setAlpha(alpha);
             canvas.drawText(seat.id, seat.centerX(), seat.centerY() + seatTextBaseline, seatTextPaint);
+        }
+
+        if (focusedIndex >= 0) {
+            canvas.drawRoundRect(seatRects[focusedIndex], SEAT_RADIUS, SEAT_RADIUS, focusPaint);
         }
 
         canvas.restore();

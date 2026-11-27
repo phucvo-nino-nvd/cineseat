@@ -27,4 +27,12 @@
     <string name="info_room_value">Cinema 3</string>
 
     <string name="action_reset_view">Đặt lại góc nhìn</string>
+
+    <string name="sheet_hint">Quý khách vui lòng chọn vị trí ghế ngồi để tiếp tục</string>
+    <string name="sheet_seats">Ghế: %1$s</string>
+    <string name="sheet_list_title">GHẾ ĐÃ CHỌN (%1$d/%2$d) · CHẠM ĐỂ ĐỊNH VỊ</string>
+    <string name="action_continue">Tiếp tục</string>
+    <string name="action_remove_seat">Bỏ ghế %1$s</string>
+    <string name="seat_row_detail">%1$s · %2$sđ</string>
+    <string name="msg_continue">Đã giữ %1$d ghế, tổng %2$sđ (bản demo)</string>
 </resources>

@@ -92,4 +92,21 @@ public class ViewportTest {
         assertEquals(tx, viewport.getTranslateX(), 1e-3f);
         assertEquals(ty, viewport.getTranslateY(), 1e-3f);
     }
+
+    @Test
+    public void centerOnPutsPointInMiddleWhenNotNearEdge() {
+        float wx = CONTENT_W / 2f, wy = CONTENT_H / 2f;
+        viewport.centerOn(wx, wy, 2.5f);
+        assertEquals(2.5f, viewport.getZoomLevel(), 1e-4f);
+        assertEquals(VIEW_W / 2f, wx * viewport.getScale() + viewport.getTranslateX(), 1e-2f);
+        assertEquals(VIEW_H / 2f, wy * viewport.getScale() + viewport.getTranslateY(), 1e-2f);
+    }
+
+    @Test
+    public void centerOnCornerStaysInsidePanBounds() {
+        viewport.centerOn(0f, 0f, 2.5f);
+        // Góc trái trên không thể nằm giữa màn hình: pan bị chặn để mép sơ đồ không lọt vào trong view.
+        assertEquals(0f, viewport.getTranslateX(), 1e-3f);
+        assertEquals(0f, viewport.getTranslateY(), 1e-3f);
+    }
 }

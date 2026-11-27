@@ -2,6 +2,7 @@
 agp = "9.2.1"
 appcompat = "1.7.1"
 material = "1.13.0"
+recyclerview = "1.4.0"
 lifecycle = "2.9.4"
 junit = "4.13.2"
 
@@ -11,6 +12,7 @@ material = { group = "com.google.android.material", name = "material", version.r
 lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "lifecycle" }
 lifecycle-livedata = { group = "androidx.lifecycle", name = "lifecycle-livedata", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
+recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

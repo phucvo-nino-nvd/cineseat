@@ -66,6 +66,17 @@ public final class Viewport {
         return (viewHeight - contentHeight * fitScale) / 2f;
     }
 
+    /**
+     * Định vị: đưa điểm bản đồ (wx, wy) vào giữa màn hình ở mức zoom {@code zoomLevel}
+     * (so với mặc định). Vẫn tuân theo giới hạn zoom và giới hạn pan.
+     */
+    public void centerOn(float wx, float wy, float zoomLevel) {
+        scale = clamp(fitScale * zoomLevel, fitScale * MIN_ZOOM, fitScale * MAX_ZOOM);
+        tx = viewWidth / 2f - wx * scale;
+        ty = viewHeight / 2f - wy * scale;
+        clampTranslation();
+    }
+
     /** Kéo sơ đồ theo (dx, dy) pixel màn hình. */
     public void panBy(float dx, float dy) {
         tx += dx;

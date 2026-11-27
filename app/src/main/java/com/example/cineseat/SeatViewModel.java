@@ -50,6 +50,30 @@ public class SeatViewModel extends ViewModel {
         return hiddenTypes;
     }
 
+    /** Xoá một ghế khỏi danh sách đã chọn (nút xoá ở bottom sheet). */
+    public void removeSeat(@NonNull String id) {
+        ArrayList<String> next = new ArrayList<>(valueOf(selectedIds));
+        if (next.remove(id)) {
+            selectedIds.setValue(next);
+        }
+    }
+
+    /** Tổng tiền các ghế đã chọn (VND). */
+    static int totalPrice(CinemaHall hall, List<String> ids) {
+        int total = 0;
+        for (String id : ids) {
+            Seat seat = hall.findById(id);
+            if (seat != null) {
+                total += seat.type.price;
+            }
+        }
+        return total;
+    }
+
+    public int totalPrice(List<String> ids) {
+        return totalPrice(hall, ids);
+    }
+
     /** Bộ lọc: ẩn loại ghế đang hiện, hoặc hiện lại loại ghế đang ẩn. Ghế đã chọn được giữ nguyên. */
     public void toggleTypeVisibility(@NonNull SeatType type) {
         ArrayList<String> next = new ArrayList<>(valueOf(hiddenTypes));
