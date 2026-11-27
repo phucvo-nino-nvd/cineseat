@@ -77,7 +77,7 @@ flowchart LR
 
 ## 4. Cách tổ chức dữ liệu
 
-- Mọi kích thước của sơ đồ tính bằng **đơn vị bản đồ (world units)**, độc lập với màn hình: sơ đồ rộng 332, ghế thường/VIP 20×20, ghế đôi 44×20, khoảng cách 4.
+- Mọi kích thước của sơ đồ tính bằng **đơn vị bản đồ (world units)**, độc lập với màn hình: sơ đồ rộng 348 (gồm lề 8 mỗi bên), ghế thường/VIP 20×20, ghế đôi 44×20, khoảng cách 4.
 - `MockData` sinh 13 hàng: A–C ghế thường, D–K ghế VIP, L–M ghế đôi. Ghế đánh số từ phải sang trái như rạp thật; ghế đôi có mã như `M4,M3`. Ghế đã đặt sinh bằng một hàm băm cố định theo (hàng, cột), dày hơn ở vùng giữa rạp, nên mỗi lần chạy cho cùng một sơ đồ.
 - `CinemaHall` và `Seat` là **bất biến**. Trạng thái “đang chọn” **không** nằm trong `Seat`, mà là tập mã ghế trong ViewModel, nên bỏ chọn sẽ trả ghế về đúng trạng thái gốc.
 - `SeatViewModel` lưu `ArrayList<String>` mã ghế đã chọn (giữ thứ tự chọn) và `ArrayList<String>` tên loại ghế bị ẩn, đều trong `SavedStateHandle`.

@@ -6,6 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet"
+    android:clickable="true"
+    android:focusable="false"
     android:elevation="16dp"
     android:orientation="vertical">
 

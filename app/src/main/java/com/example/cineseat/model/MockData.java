@@ -9,7 +9,8 @@ import java.util.List;
  * để lần chạy nào cũng ra cùng một sơ đồ.
  */
 public final class MockData {
-    public static final float WIDTH = 332f;
+    /** Hàng 14 ghế rộng 332 + lề 8 mỗi bên. */
+    public static final float WIDTH = 348f;
 
     private static final float SEAT = 20f;
     private static final float COUPLE_SEAT = 44f;

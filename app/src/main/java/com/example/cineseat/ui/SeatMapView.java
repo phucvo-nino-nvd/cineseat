@@ -78,6 +78,7 @@ public class SeatMapView extends View {
     private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** Ghế vừa được định vị từ danh sách (vẽ viền nổi bật), -1 nếu không có. */
     private int focusedIndex = -1;
+    private final RectF focusRect = new RectF();
     /** Góc nhìn cần giữ lại (mức zoom + điểm bản đồ ở giữa view) khi view đổi kích thước hoặc xoay. */
     private boolean viewportReady;
     private boolean hasKeptView;
@@ -139,7 +140,7 @@ public class SeatMapView extends View {
         touchSlopPx = 8f * getResources().getDisplayMetrics().density;
         focusPaint.setStyle(Paint.Style.STROKE);
         focusPaint.setStrokeWidth(2f);
-        focusPaint.setColor(colorSelected);
+        focusPaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
 
         viewAnimator.setDuration(320);
         viewAnimator.setInterpolator(new DecelerateInterpolator());
@@ -218,6 +219,8 @@ public class SeatMapView extends View {
             return;
         }
         focusedIndex = hall.seats.indexOf(seat);
+        focusRect.set(seatRects[focusedIndex]);
+        focusRect.inset(-3f, -3f);
         viewAnimator.cancel();
         float fromScale = viewport.getScale();
         float fromX = viewport.getTranslateX();
@@ -419,7 +422,7 @@ public class SeatMapView extends View {
         }
 
         if (focusedIndex >= 0) {
-            canvas.drawRoundRect(seatRects[focusedIndex], SEAT_RADIUS, SEAT_RADIUS, focusPaint);
+            canvas.drawRoundRect(focusRect, SEAT_RADIUS + 3f, SEAT_RADIUS + 3f, focusPaint);
         }
 
         canvas.restore();
