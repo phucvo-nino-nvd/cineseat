@@ -1,5 +1,6 @@
 package com.example.cineseat.ui;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -15,9 +16,13 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.example.cineseat.R;
 
 import com.example.cineseat.model.CinemaHall;
 import com.example.cineseat.model.Seat;
@@ -37,14 +42,14 @@ import java.util.Set;
  */
 public class SeatMapView extends View {
 
-    private static final int COLOR_NORMAL = 0xFF14B87E;
-    private static final int COLOR_VIP = 0xFFF2B13A;
-    private static final int COLOR_COUPLE = 0xFFEE3D5B;
-    private static final int COLOR_SELECTED = 0xFF4338CA;
-    private static final int COLOR_BOOKED = 0xFFE4E4E7;
-    private static final int COLOR_BOOKED_TEXT = 0xFFB4B4BB;
-    private static final int COLOR_ZONE_TEXT = 0xFF71717A;
-    private static final int COLOR_SCREEN = 0xFF27272A;
+    private final int colorNormal;
+    private final int colorVip;
+    private final int colorCouple;
+    private final int colorSelected;
+    private final int colorBookedText;
+    private final int colorBooked;
+    private final int colorZoneText;
+    private final int colorScreen;
 
     private static final int ALPHA_DIMMED = 38;
     private static final int ALPHA_DIMMED_SELECTED = 115;
@@ -63,6 +68,10 @@ public class SeatMapView extends View {
     private final GestureDetector gestureDetector;
     private float lastFocusX;
     private float lastFocusY;
+    private final ValueAnimator resetAnimator = ValueAnimator.ofFloat(0f, 1f);
+    private float resetFromScale;
+    private float resetFromX;
+    private float resetFromY;
 
     private final float seatTextBaseline;
     private final float zoneTextBaseline;
@@ -87,6 +96,15 @@ public class SeatMapView extends View {
     public SeatMapView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
+        colorNormal = ContextCompat.getColor(context, R.color.seat_normal);
+        colorVip = ContextCompat.getColor(context, R.color.seat_vip);
+        colorCouple = ContextCompat.getColor(context, R.color.seat_couple);
+        colorSelected = ContextCompat.getColor(context, R.color.seat_selected);
+        colorBookedText = ContextCompat.getColor(context, R.color.seat_booked_text);
+        colorBooked = ContextCompat.getColor(context, R.color.seat_booked);
+        colorZoneText = ContextCompat.getColor(context, R.color.zone_text);
+        colorScreen = ContextCompat.getColor(context, R.color.screen);
+
         seatTextPaint.setTextSize(7f);
         seatTextPaint.setTextAlign(Paint.Align.CENTER);
         seatTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -97,16 +115,27 @@ public class SeatMapView extends View {
         zonePaint.setTextAlign(Paint.Align.CENTER);
         zonePaint.setTypeface(Typeface.DEFAULT_BOLD);
         zonePaint.setLetterSpacing(0.14f);
-        zonePaint.setColor(COLOR_ZONE_TEXT);
+        zonePaint.setColor(colorZoneText);
         Paint.FontMetrics zoneMetrics = zonePaint.getFontMetrics();
         zoneTextBaseline = -(zoneMetrics.ascent + zoneMetrics.descent) / 2f;
 
         screenPaint.setStyle(Paint.Style.STROKE);
         screenPaint.setStrokeWidth(3.5f);
         screenPaint.setStrokeCap(Paint.Cap.ROUND);
-        screenPaint.setColor(COLOR_SCREEN);
+        screenPaint.setColor(colorScreen);
 
         touchSlopPx = 8f * getResources().getDisplayMetrics().density;
+        resetAnimator.setDuration(320);
+        resetAnimator.setInterpolator(new DecelerateInterpolator());
+        resetAnimator.addUpdateListener(animation -> {
+            float t = animation.getAnimatedFraction();
+            viewport.setTransform(
+                    lerp(resetFromScale, viewport.getFitScale(), t),
+                    lerp(resetFromX, viewport.getFitTranslateX(), t),
+                    lerp(resetFromY, viewport.getFitTranslateY(), t));
+            invalidate();
+        });
+
         scaleDetector = new ScaleGestureDetector(context, new ScaleListener());
         gestureDetector = new GestureDetector(context, new PanListener());
     }
@@ -155,6 +184,25 @@ public class SeatMapView extends View {
         seatTapListener = listener;
     }
 
+    /**
+     * Reset View: đưa sơ đồ về vị trí và tỷ lệ mặc định bằng chuyển động mượt.
+     * Chỉ đổi góc nhìn, không đụng tới bộ lọc hay danh sách ghế đang chọn.
+     */
+    public void animateResetView() {
+        if (hall == null) {
+            return;
+        }
+        resetAnimator.cancel();
+        resetFromScale = viewport.getScale();
+        resetFromX = viewport.getTranslateX();
+        resetFromY = viewport.getTranslateY();
+        resetAnimator.start();
+    }
+
+    private static float lerp(float from, float to, float t) {
+        return from + (to - from) * t;
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
@@ -173,6 +221,9 @@ public class SeatMapView extends View {
     public boolean onTouchEvent(MotionEvent event) {
         if (hall == null) {
             return false;
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            resetAnimator.cancel();
         }
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN && getParent() != null) {
             // Không để view cha (bottom sheet, scroll) giành mất cử chỉ kéo/zoom.
@@ -272,11 +323,11 @@ public class SeatMapView extends View {
             int alpha = visibleTypes.contains(seat.type) ? 255
                     : (selected ? ALPHA_DIMMED_SELECTED : ALPHA_DIMMED);
 
-            seatPaint.setColor(selected ? COLOR_SELECTED : (booked ? COLOR_BOOKED : colorFor(seat.type)));
+            seatPaint.setColor(selected ? colorSelected : (booked ? colorBooked : colorFor(seat.type)));
             seatPaint.setAlpha(alpha);
             canvas.drawRoundRect(seatRects[i], SEAT_RADIUS, SEAT_RADIUS, seatPaint);
 
-            seatTextPaint.setColor(booked && !selected ? COLOR_BOOKED_TEXT : Color.WHITE);
+            seatTextPaint.setColor(booked && !selected ? colorBookedText : Color.WHITE);
             seatTextPaint.setAlpha(alpha);
             canvas.drawText(seat.id, seat.centerX(), seat.centerY() + seatTextBaseline, seatTextPaint);
         }
@@ -284,14 +335,14 @@ public class SeatMapView extends View {
         canvas.restore();
     }
 
-    private static int colorFor(SeatType type) {
+    private int colorFor(SeatType type) {
         switch (type) {
             case VIP:
-                return COLOR_VIP;
+                return colorVip;
             case COUPLE:
-                return COLOR_COUPLE;
+                return colorCouple;
             default:
-                return COLOR_NORMAL;
+                return colorNormal;
         }
     }
 }

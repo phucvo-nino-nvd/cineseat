@@ -4,4 +4,27 @@
     <string name="msg_seat_booked">Ghế %1$s đã có người đặt</string>
     <string name="msg_type_hidden">Loại ghế này đang bị ẩn</string>
     <string name="msg_seat_limit">Tối đa %1$d ghế cho mỗi lần đặt</string>
+
+    <string name="action_back">Quay lại</string>
+    <string name="movie_title">HÀNH TRÌNH MÙA HẠ - PHẦN HAI</string>
+
+    <string name="legend_booked">Đã đặt</string>
+    <string name="legend_selected">Đang chọn</string>
+    <string name="legend_type_description">%1$s, %2$s đồng, %3$s. Chạm để ẩn hoặc hiện</string>
+    <string name="legend_state_shown">đang hiện</string>
+    <string name="legend_state_hidden">đang ẩn</string>
+
+    <string name="filter_hidden">Đang ẩn: %1$s</string>
+    <string name="filter_show_all">Hiện tất cả</string>
+    <string name="empty_title">Không có ghế để hiển thị</string>
+    <string name="empty_message">Chạm vào loại ghế ở bảng phía trên để hiện lại.</string>
+
+    <string name="info_cinema_label">Rạp chiếu:</string>
+    <string name="info_cinema_value">CineSeat Quận 1</string>
+    <string name="info_showtime_label">Suất chiếu:</string>
+    <string name="info_showtime_value">19:30 ~21:46 | 26/11/2026</string>
+    <string name="info_room_label">Phòng chiếu:</string>
+    <string name="info_room_value">Cinema 3</string>
+
+    <string name="action_reset_view">Đặt lại góc nhìn</string>
 </resources>

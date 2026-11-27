@@ -80,4 +80,16 @@ public class ViewportTest {
         assertTrue(left <= EPS && right >= VIEW_W - EPS);
         assertTrue(top <= EPS && bottom >= VIEW_H - EPS);
     }
+
+    @Test
+    public void resetAnimationTargetEqualsDefaultView() {
+        float scale = viewport.getScale(), tx = viewport.getTranslateX(), ty = viewport.getTranslateY();
+        viewport.zoomBy(3f, 100f, 200f);
+        viewport.panBy(-150f, 80f);
+        // Khung cuối của hiệu ứng Reset View đặt đúng góc nhìn mặc định.
+        viewport.setTransform(viewport.getFitScale(), viewport.getFitTranslateX(), viewport.getFitTranslateY());
+        assertEquals(scale, viewport.getScale(), 1e-4f);
+        assertEquals(tx, viewport.getTranslateX(), 1e-3f);
+        assertEquals(ty, viewport.getTranslateY(), 1e-3f);
+    }
 }

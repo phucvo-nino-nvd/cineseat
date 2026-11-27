@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu ghế: dùng chung cho Canvas (SeatMapView) và bảng chú thích. -->
+    <color name="seat_normal">#14B87E</color>
+    <color name="seat_vip">#F2B13A</color>
+    <color name="seat_couple">#EE3D5B</color>
+    <color name="seat_selected">#4338CA</color>
+    <color name="seat_booked">#E4E4E7</color>
+    <color name="seat_booked_text">#B4B4BB</color>
+    <color name="zone_text">#71717A</color>
+    <color name="screen">#27272A</color>
+
+    <color name="text_primary">#18181B</color>
+    <color name="text_secondary">#71717A</color>
+    <color name="text_body">#52525B</color>
+    <color name="legend_background">#F4F4F5</color>
+    <color name="action_red">#B91C1C</color>
+</resources>

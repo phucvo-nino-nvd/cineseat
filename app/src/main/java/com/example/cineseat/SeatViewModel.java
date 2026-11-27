@@ -46,6 +46,24 @@ public class SeatViewModel extends ViewModel {
         return selectedIds;
     }
 
+    public LiveData<ArrayList<String>> getHiddenTypes() {
+        return hiddenTypes;
+    }
+
+    /** Bộ lọc: ẩn loại ghế đang hiện, hoặc hiện lại loại ghế đang ẩn. Ghế đã chọn được giữ nguyên. */
+    public void toggleTypeVisibility(@NonNull SeatType type) {
+        ArrayList<String> next = new ArrayList<>(valueOf(hiddenTypes));
+        if (!next.remove(type.name())) {
+            next.add(type.name());
+        }
+        hiddenTypes.setValue(next);
+    }
+
+    /** Xóa điều kiện lọc, hiện lại toàn bộ sơ đồ. */
+    public void showAllTypes() {
+        hiddenTypes.setValue(new ArrayList<>());
+    }
+
     public Set<SeatType> getVisibleTypes() {
         Set<SeatType> visible = EnumSet.allOf(SeatType.class);
         for (String name : valueOf(hiddenTypes)) {

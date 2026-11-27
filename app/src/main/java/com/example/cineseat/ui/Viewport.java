@@ -47,6 +47,25 @@ public final class Viewport {
         ty = (viewHeight - contentHeight * scale) / 2f;
     }
 
+    /** Đặt trực tiếp góc nhìn (dùng cho hiệu ứng Reset View, nội suy giữa hai góc nhìn hợp lệ). */
+    public void setTransform(float scale, float tx, float ty) {
+        this.scale = scale;
+        this.tx = tx;
+        this.ty = ty;
+    }
+
+    public float getFitScale() {
+        return fitScale;
+    }
+
+    public float getFitTranslateX() {
+        return (viewWidth - contentWidth * fitScale) / 2f;
+    }
+
+    public float getFitTranslateY() {
+        return (viewHeight - contentHeight * fitScale) / 2f;
+    }
+
     /** Kéo sơ đồ theo (dx, dy) pixel màn hình. */
     public void panBy(float dx, float dy) {
         tx += dx;
