@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phần điều khiển: tiêu đề, bảng chú thích/bộ lọc, dòng lọc đang áp dụng, thông tin suất chiếu. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
+
+    <!-- Thanh tiêu đề -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_back"
+            android:src="@drawable/ic_caret_left" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/movie_title"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Bảng chú thích: loại ghế + giá (chạm để lọc) và trạng thái -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_legend_card"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <include android:id="@+id/legend_normal" layout="@layout/item_legend_type" />
+            <include android:id="@+id/legend_vip" layout="@layout/item_legend_type" />
+            <include android:id="@+id/legend_couple" layout="@layout/item_legend_type" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/LegendStatus"
+                android:drawableTint="@color/seat_booked"
+                android:text="@string/legend_booked" />
+
+            <TextView
+                style="@style/LegendStatus"
+                android:drawableTint="@color/seat_selected"
+                android:text="@string/legend_selected" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Điều kiện lọc đang áp dụng (chỉ hiện khi có loại ghế bị ẩn) -->
+    <LinearLayout
+        android:id="@+id/filter_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/filter_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/text_body"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btn_show_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/filter_show_all"
+            android:textColor="@color/action_red"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Thông tin suất chiếu -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical">
+
+        <LinearLayout style="@style/InfoRow">
+            <TextView style="@style/InfoLabel" android:text="@string/info_cinema_label" />
+            <TextView style="@style/InfoValue" android:text="@string/info_cinema_value" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/InfoRow">
+            <TextView style="@style/InfoLabel" android:text="@string/info_showtime_label" />
+            <TextView style="@style/InfoValue" android:text="@string/info_showtime_value" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/InfoRow">
+            <TextView style="@style/InfoLabel" android:text="@string/info_room_label" />
+            <TextView style="@style/InfoValue" android:text="@string/info_room_value" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

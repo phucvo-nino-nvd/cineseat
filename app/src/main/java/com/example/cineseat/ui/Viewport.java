@@ -114,6 +114,15 @@ public final class Viewport {
         return ty;
     }
 
+    /** Điểm bản đồ đang nằm giữa view (dùng để giữ góc nhìn khi xoay màn hình). */
+    public float getCenterWorldX() {
+        return toWorldX(viewWidth / 2f);
+    }
+
+    public float getCenterWorldY() {
+        return toWorldY(viewHeight / 2f);
+    }
+
     /** Mức zoom so với mặc định (1 = vừa khít màn hình). */
     public float getZoomLevel() {
         return scale / fitScale;

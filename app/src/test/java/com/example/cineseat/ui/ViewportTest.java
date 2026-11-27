@@ -109,4 +109,18 @@ public class ViewportTest {
         assertEquals(0f, viewport.getTranslateX(), 1e-3f);
         assertEquals(0f, viewport.getTranslateY(), 1e-3f);
     }
+
+    @Test
+    public void rotationKeepsZoomAndCenterPoint() {
+        // Zoom quanh giữa view để điểm giữa vẫn hợp lệ sau khi xoay (không bị giới hạn pan chặn).
+        viewport.zoomBy(2f, VIEW_W / 2f, VIEW_H / 2f);
+        float zoom = viewport.getZoomLevel();
+        float cx = viewport.getCenterWorldX(), cy = viewport.getCenterWorldY();
+        // Xoay: view đổi chiều, SeatMapView khôi phục bằng centerOn(điểm giữa cũ, mức zoom cũ).
+        viewport.setSizes(CONTENT_W, CONTENT_H, VIEW_H, VIEW_W);
+        viewport.centerOn(cx, cy, zoom);
+        assertEquals(zoom, viewport.getZoomLevel(), 1e-4f);
+        assertEquals(cx, viewport.getCenterWorldX(), 1e-2f);
+        assertEquals(cy, viewport.getCenterWorldY(), 1e-2f);
+    }
 }

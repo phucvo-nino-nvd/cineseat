@@ -2,6 +2,8 @@ package com.example.cineseat.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.os.Bundle;
+import android.os.Parcelable;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -21,6 +23,7 @@ import android.view.animation.DecelerateInterpolator;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.os.BundleCompat;
 
 import com.example.cineseat.R;
 
@@ -75,6 +78,12 @@ public class SeatMapView extends View {
     private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** Ghế vừa được định vị từ danh sách (vẽ viền nổi bật), -1 nếu không có. */
     private int focusedIndex = -1;
+    /** Góc nhìn cần giữ lại (mức zoom + điểm bản đồ ở giữa view) khi view đổi kích thước hoặc xoay. */
+    private boolean viewportReady;
+    private boolean hasKeptView;
+    private float keptZoom;
+    private float keptCenterX;
+    private float keptCenterY;
 
     private final float seatTextBaseline;
     private final float zoneTextBaseline;
@@ -242,12 +251,56 @@ public class SeatMapView extends View {
         syncViewport();
     }
 
-    /** Báo kích thước sơ đồ và view cho Viewport; góc nhìn về mặc định (thấy trọn sơ đồ). */
+    /**
+     * Báo kích thước sơ đồ và view cho Viewport. Lần đầu: góc nhìn mặc định (thấy trọn sơ đồ).
+     * Các lần sau (xoay màn hình, bottom sheet đổi chiều cao): giữ mức zoom và điểm đang ở giữa.
+     */
     private void syncViewport() {
         if (hall == null || getWidth() == 0 || getHeight() == 0) {
             return;
         }
+        viewAnimator.cancel();
+        if (viewportReady) {
+            keepCurrentView();
+        }
         viewport.setSizes(hall.width, hall.height, getWidth(), getHeight());
+        if (hasKeptView) {
+            viewport.centerOn(keptCenterX, keptCenterY, keptZoom);
+            hasKeptView = false;
+        }
+        viewportReady = true;
+    }
+
+    private void keepCurrentView() {
+        keptZoom = viewport.getZoomLevel();
+        keptCenterX = viewport.getCenterWorldX();
+        keptCenterY = viewport.getCenterWorldY();
+        hasKeptView = true;
+    }
+
+    /** Xoay màn hình: lưu mức zoom và điểm đang ở giữa sơ đồ; khôi phục ở lần đo kích thước tiếp theo. */
+    @Override
+    protected Parcelable onSaveInstanceState() {
+        Bundle state = new Bundle();
+        state.putParcelable("super", super.onSaveInstanceState());
+        if (viewportReady) {
+            state.putFloat("zoom", viewport.getZoomLevel());
+            state.putFloat("cx", viewport.getCenterWorldX());
+            state.putFloat("cy", viewport.getCenterWorldY());
+        }
+        return state;
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Parcelable state) {
+        Bundle bundle = (Bundle) state;
+        super.onRestoreInstanceState(BundleCompat.getParcelable(bundle, "super", Parcelable.class));
+        if (bundle.containsKey("zoom")) {
+            keptZoom = bundle.getFloat("zoom");
+            keptCenterX = bundle.getFloat("cx");
+            keptCenterY = bundle.getFloat("cy");
+            hasKeptView = true;
+        }
     }
 
     @Override
