@@ -4,7 +4,7 @@
 
 Ứng dụng Android (Java) cho phép xem sơ đồ ghế của một phòng chiếu, kéo/thu phóng sơ đồ, chạm để chọn ghế, lọc theo loại ghế và quản lý danh sách ghế đã chọn trong một bottom sheet. Toàn bộ sơ đồ được vẽ trên **một Canvas duy nhất** (`SeatMapView`), không dùng View riêng cho từng ghế. Giao diện tham khảo màn hình chọn ghế của các ứng dụng đặt vé phổ biến, nhưng không dùng logo hay tên thương hiệu nào.
 
-**Video minh họa:** _(dán link video vào đây)_
+**Video minh họa:** https://drive.google.com/file/d/15DPq_fv_W3rtg5ruEaKEzrtSCXMzFsBW/view?usp=sharing
 
 ## 1. Mô tả đề tài
 
